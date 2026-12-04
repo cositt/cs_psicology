@@ -66,6 +66,20 @@ class PsychologySession(models.Model):
     summary = fields.Text(string="Resumen / objetivos")
     notes = fields.Text(string="Notas clínicas")
 
+    session_how = fields.Text(string="Cómo ha ido la sesión")
+    session_redirect = fields.Text(string="Cómo se ha reconducido")
+    session_problems = fields.Text(string="Qué problemas tiene")
+    session_evolution = fields.Selection(
+        [
+            ("advances", "Avanza"),
+            ("stays", "Se mantiene"),
+            ("no_advance", "No avanza"),
+        ],
+        string="Evolución",
+        tracking=True,
+    )
+    session_to_work = fields.Text(string="Qué hay que trabajar en concreto")
+
     assessment_template_id = fields.Many2one(
         "cs.followup.template",
         string="Plantilla de evaluación",
@@ -123,6 +137,8 @@ class PsychologySession(models.Model):
 
     def _calendar_organizer_user(self):
         self.ensure_one()
+        if self.psychologist_id.user_id:
+            return self.psychologist_id.user_id
         if self.psychologist_id and self.psychologist_id.partner_id:
             user = self.env["res.users"].sudo().search(
                 [("partner_id", "=", self.psychologist_id.partner_id.id)],

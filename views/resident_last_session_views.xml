@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Quién lleva más tiempo sin ver a un psicólogo: sin sesión primero, luego la más antigua. -->
+    <record id="view_resident_last_psychology_session_list" model="ir.ui.view">
+        <field name="name">cs.resident.last.psychology.session.list</field>
+        <field name="model">cs.resident</field>
+        <field name="arch" type="xml">
+            <list string="Última sesión de psicología" create="0" delete="0"
+                  default_order="last_psychology_session_date asc nulls first, id">
+                <field name="name"/>
+                <field name="last_psychology_session_date"/>
+                <field name="psychology_session_count" string="Sesiones"/>
+                <field name="residence_id" optional="show"/>
+                <field name="room_id" optional="show"/>
+                <field name="state" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_resident_last_psychology_session" model="ir.actions.act_window">
+        <field name="name">Última sesión de psicología</field>
+        <field name="res_model">cs.resident</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_resident_last_psychology_session_list')}),
+            (0, 0, {'view_mode': 'form'})]"/>
+        <field name="domain">[('state', '=', 'activo')]</field>
+    </record>
+
+    <menuitem id="menu_cs_psychology_last_session"
+              name="Última sesión por residente"
+              parent="menu_cs_psychology_root"
+              action="action_resident_last_psychology_session"
+              sequence="40"/>
+</odoo>

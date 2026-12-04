@@ -5,6 +5,9 @@ from odoo import api, fields, models
 # Context keys evitan bucles de sincronización sesión ↔ calendario
 CTX_SKIP_SESSION_SYNC = "cs_psych_calendar_skip_session_sync"
 CTX_SKIP_CALENDAR_SYNC = "cs_psych_calendar_skip_calendar_sync"
+# Patients and psychologists are attendees only to see the visit in the calendar: Odoo must
+# never send them an invitation or an update email (Ronda Salud, 3-12-2026).
+NO_INVITATION_CTX = {"no_mail_to_attendees": True, "dont_notify": True}
 
 
 class CalendarEvent(models.Model):
@@ -71,7 +74,15 @@ class CalendarEvent(models.Model):
         if self.cs_psychologist_worker_id and self.cs_psychologist_worker_id.partner_id:
             self.partner_ids |= self.cs_psychologist_worker_id.partner_id
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any(vals.get("cs_is_psychology_visit") for vals in vals_list):
+            self = self.with_context(**NO_INVITATION_CTX)
+        return super().create(vals_list)
+
     def write(self, vals):
+        if vals.get("cs_is_psychology_visit") or any(self.mapped("cs_is_psychology_visit")):
+            self = self.with_context(**NO_INVITATION_CTX)
         res = super().write(vals)
         if self.env.context.get(CTX_SKIP_CALENDAR_SYNC):
             return res
