@@ -1,6 +1,6 @@
 {
     'name': 'Centro Sanitario - Psicología',
-    'version': '1.2.0',
+    'version': '1.3.0',
     'category': 'Healthcare',
     'summary': 'Módulo para gestión de sesiones psicológicas, evaluaciones y llamadas familiares',
     'author': 'Equilibrium Dev Team',
@@ -22,6 +22,7 @@
         'views/cs_family_call_views.xml',
         'views/resident_psychology_views.xml',
         'views/menu_views.xml',
+        'views/resident_last_session_views.xml',
     ],
     'installable': True,
     'application': False,

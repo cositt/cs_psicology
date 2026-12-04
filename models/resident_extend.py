@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 
+# Internal meetings without the patient do not count as «last session».
+NOT_PATIENT_SESSION_TYPES = ('coordinacion',)
+
 
 class ResidentPsychologyExtend(models.Model):
     _inherit = 'cs.resident'
@@ -20,10 +23,34 @@ class ResidentPsychologyExtend(models.Model):
         string='Llamadas / contactos familiares',
     )
 
+    psychology_session_ids = fields.One2many(
+        'cs.psychology.session', 'resident_id', string='Sesiones de psicología',
+    )
+    last_psychology_session_date = fields.Datetime(
+        string='Última sesión de psicología',
+        compute='_compute_last_psychology_session_date',
+        store=True,
+        index=True,
+        help='Fecha de la última sesión de psicología realizada. No cuentan las llamadas a la '
+             'familia, las consultas médicas ni las sesiones de coordinación.',
+    )
+
     psychology_session_count = fields.Integer(
         compute='_compute_psychology_session_count',
         string='Sesiones Psicología',
     )
+
+    @api.depends(
+        'psychology_session_ids.session_date',
+        'psychology_session_ids.state',
+        'psychology_session_ids.session_type',
+    )
+    def _compute_last_psychology_session_date(self):
+        for rec in self:
+            dates = rec.psychology_session_ids.filtered(
+                lambda s: s.state == 'done' and s.session_type not in NOT_PATIENT_SESSION_TYPES
+            ).mapped('session_date')
+            rec.last_psychology_session_date = max(dates) if dates else False
 
     def _compute_psychology_session_count(self):
         groups = self.env['cs.psychology.session']._read_group(
