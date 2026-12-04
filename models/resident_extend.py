@@ -52,7 +52,13 @@ class ResidentPsychologyExtend(models.Model):
             ).mapped('session_date')
             rec.last_psychology_session_date = max(dates) if dates else False
 
+    @api.depends_context('uid')
     def _compute_psychology_session_count(self):
+        # Sin permiso de lectura sobre psicología (p. ej. Administración) el contador es 0.
+        if not self.env['cs.psychology.session'].has_access('read'):
+            for rec in self:
+                rec.psychology_session_count = 0
+            return
         groups = self.env['cs.psychology.session']._read_group(
             domain=[('resident_id', 'in', self.ids)],
             groupby=['resident_id'],
