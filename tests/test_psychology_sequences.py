@@ -80,3 +80,27 @@ class TestPsychologySequencesMultiCompany(TransactionCase):
             'contacted_name': 'Familiar Test',
         })
         self.assertTrue(call.name.startswith('PSY/FAM/'))
+
+
+@tagged('post_install', '-at_install')
+class TestInitialAssessmentHistoryFields(TransactionCase):
+    """Anamnesis, family history and substance-use history live in the initial assessment."""
+
+    def test_assessment_stores_anamnesis_family_and_consumption_history(self):
+        resident = self.env['cs.resident'].create({
+            'name': 'Paciente Anamnesis', 'dni': '66666666Q', 'fecha_nacimiento': '1980-01-01',
+        })
+        assessment = self.env['cs.initial.assessment'].create({
+            'resident_id': resident.id,
+            'anamnesis': 'Primer episodio a los 19 años.',
+            'family_history': 'Padre con depresión.',
+            'substance_use_history': 'Alcohol diario desde 2019.',
+        })
+        self.assertEqual(assessment.anamnesis, 'Primer episodio a los 19 años.')
+        self.assertEqual(assessment.family_history, 'Padre con depresión.')
+        self.assertEqual(assessment.substance_use_history, 'Alcohol diario desde 2019.')
+
+    def test_form_view_shows_the_three_fields(self):
+        arch = self.env['cs.initial.assessment'].get_view(view_type='form')['arch']
+        for name in ('anamnesis', 'family_history', 'substance_use_history'):
+            self.assertIn('name="%s"' % name, arch)

@@ -48,6 +48,15 @@
                         <group string="Antecedentes">
                             <field name="background_summary" nolabel="1" colspan="2"/>
                         </group>
+                        <group string="Anamnesis">
+                            <field name="anamnesis" nolabel="1" colspan="2"/>
+                        </group>
+                        <group string="Historia familiar">
+                            <field name="family_history" nolabel="1" colspan="2"/>
+                        </group>
+                        <group string="Historia de consumo">
+                            <field name="substance_use_history" nolabel="1" colspan="2"/>
+                        </group>
                         <group string="Impresión clínica">
                             <field name="initial_hypothesis" nolabel="1" colspan="2"/>
                             <field name="risk_notes" nolabel="1" colspan="2"/>
